@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tính Tiền Bài">
+<meta name="apple-mobile-web-app-title" content="Xòe Quạt">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f4d3a">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230f4d3a'/%3E%3Crect x='42' y='30' width='80' height='112' rx='10' fill='%23fff' transform='rotate(-10 82 86)'/%3E%3Crect x='62' y='36' width='80' height='112' rx='10' fill='%23fff' stroke='%230f4d3a' stroke-width='3' transform='rotate(8 102 92)'/%3E%3Cpath d='M102 78c-8-12-26-4-18 10l18 18 18-18c8-14-10-22-18-10z' fill='%23d7263d'/%3E%3C/svg%3E">
@@ -17,8 +17,8 @@
    IDEA: mặt bàn nỉ xanh, mỗi người chơi là một lá bài trắng
    PICTURE: bảng tổng tiền dạng lá bài, số tiền lớn, đỏ/xanh
    COLOUR and TYPE: nỉ xanh #0f4d3a, giấy trắng, đỏ cơ #d7263d; Be Vietnam Pro
-   LAYOUT: một cột: tổng → nhập ván → lịch sử → thanh toán */
-:root{color-scheme:light dark;--felt:light-dark(#0f4d3a,#0a2e24);--felt2:light-dark(#13604a,#0f3d30);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e9f1ed);--mute:light-dark(#5d6d66,#9db1a8);--line:light-dark(#e2e8e5,#2a3a34);--red:light-dark(#d7263d,#ff5a6c);--win:light-dark(#0b7a4b,#4fd69a);--gold:#f2c14e}
+   LAYOUT: một cột: trận → tổng → nhập ván → thanh toán → lịch sử */
+:root{color-scheme:light dark;--felt:light-dark(#0f4d3a,#0a2e24);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e9f1ed);--mute:light-dark(#5d6d66,#9db1a8);--line:light-dark(#e2e8e5,#2a3a34);--red:light-dark(#d7263d,#ff5a6c);--win:light-dark(#0b7a4b,#4fd69a);--gold:#f2c14e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -29,6 +29,11 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .sheet{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .sheet h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .sheet h2 span{flex:1}
+.room{display:flex;align-items:center;gap:10px;color:#fff;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;margin-bottom:14px;flex-wrap:wrap}
+.room .info{flex:1 1 160px;font-size:14px;line-height:1.35}
+.room .info b{font-size:17px;letter-spacing:.06em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa;margin-right:6px;vertical-align:1px}
+.dot.on{background:#4fd69a;box-shadow:0 0 0 3px rgba(79,214,154,.25)}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .pc{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 10px;overflow:hidden}
 .pc.lead{border-color:var(--gold)}
@@ -43,8 +48,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:light-dark(#f4f7f5
 input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--ink);background:light-dark(#eaf0ed,#24322c)}
 button:active{transform:translateY(1px)}
+button:disabled{opacity:.5}
 .primary{background:var(--red);color:#fff}
-.ghost{background:rgba(255,255,255,.14);color:#fff}
+.ghost{background:rgba(255,255,255,.16);color:#fff}
+.gold{background:var(--gold);color:#3a2a00}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 52px 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .row:last-of-type{border-bottom:0}
 .row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,21 +59,18 @@ button:active{transform:translateY(1px)}
 .sg.p{background:light-dark(#d9f2e6,#163a2b);color:var(--win)}
 .sg.m{background:light-dark(#fbdfe3,#3d1a20);color:var(--red)}
 .row input{text-align:right;width:100%}
-.sum{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;flex-wrap:wrap}
-.sum b{white-space:nowrap}
+.sum{margin:10px 0;font-size:14px}
 .sum .ok{color:var(--win)}.sum .bad{color:var(--red)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
-.hist{list-style:none;margin:0;padding:0}
+.hist,.pay{list-style:none;margin:0;padding:0}
 .hist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.hist li:last-child{border-bottom:0}
+.hist li:last-child,.pay li:last-child{border-bottom:0}
 .hist .no{font-weight:800;min-width:2.2em;color:var(--mute)}
 .hist .ds{flex:1;line-height:1.6}
 .hist .ds span{display:inline-block;margin-right:10px;white-space:nowrap}
 .hist button{min-height:36px;padding:0 10px;font-size:13px}
 .empty{color:var(--mute);font-size:14px;margin:4px 0}
-.pay{list-style:none;margin:0 0 12px;padding:0}
 .pay li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.pay li:last-child{border-bottom:0}
 .pay .ar{color:var(--mute)}
 .pay .am{margin-left:auto;font-weight:800;white-space:nowrap}
 .pl{display:flex;gap:8px;align-items:center;padding:5px 0}
@@ -76,7 +80,9 @@ button:active{transform:translateY(1px)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:14px}
 .modal.on{display:flex}
 .modal .sheet{width:100%;max-width:520px;margin-bottom:max(10px,env(safe-area-inset-bottom))}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.linkbox{width:100%;font-size:14px;margin:6px 0 10px}
+.code{font-size:34px;font-weight:800;letter-spacing:.12em;text-align:center;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .tip{color:rgba(255,255,255,.8);font-size:13px;text-align:center;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -88,6 +94,8 @@ button:active{transform:translateY(1px)}
     <h1>Tính Tiền Bài<small id="sub">Ván 1</small></h1>
     <button class="ghost" id="btnPlayers">Người chơi</button>
   </header>
+
+  <div class="room" id="room"></div>
 
   <section class="sheet">
     <h2><span>Tổng tiền</span></h2>
@@ -130,6 +138,20 @@ button:active{transform:translateY(1px)}
   <p class="empty">Từ 2 đến 12 người. Người bị xoá vẫn được giữ trong phần thanh toán nếu còn tiền.</p>
 </div></div>
 
+<div class="modal" id="mShare"><div class="sheet">
+  <h2><span>Mời người khác ghi cùng</span><button id="closeShare">Đóng</button></h2>
+  <p class="empty">Mã phòng</p>
+  <div class="code" id="shCode"></div>
+  <p class="empty">Hoặc gửi link này (Zalo, Messenger…):</p>
+  <input class="linkbox" id="shLink" readonly>
+  <div class="acts"><button id="shCopy">Sao chép link</button><button class="primary" id="shShare">Chia sẻ…</button></div>
+</div></div>
+
+<div class="modal" id="mJoin"><div class="sheet">
+  <h2><span>Vào trận bằng mã</span><button id="closeJoin">Đóng</button></h2>
+  <div class="add"><input id="joinCode" placeholder="VD: K7M2QX" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em"><button class="primary" id="btnJoin">Vào</button></div>
+</div></div>
+
 <div class="modal" id="mConfirm"><div class="sheet">
   <h2><span id="cTitle"></span></h2>
   <p class="empty" id="cText"></p>
@@ -139,47 +161,84 @@ button:active{transform:translateY(1px)}
 <div class="toast" id="toast"></div>
 
 <script>
+// ====== CẤU HÌNH FIREBASE (dán firebaseConfig vào đây) ======
+const FIREBASE_CONFIG = null;
+// ============================================================
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUITS=['♠','♥','♦','♣'];
-const KEY='tinhtienbai-v1';
-const fresh=()=>({nid:5,stake:10000,players:[{id:1,name:'Anh',on:true},{id:2,name:'Bình',on:true},{id:3,name:'Cường',on:true},{id:4,name:'Dũng',on:true}],rounds:[]});
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
-let draft={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const active=()=>S.players.filter(p=>p.on);
-const nameOf=id=>(S.players.find(p=>p.id===id)||{name:'?'}).name;
+const KEY='tinhtienbai-v2', ROOMKEY='tinhtienbai-room';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fresh=()=>{const p={},t=Date.now();['Anh','Bình','Cường','Dũng'].forEach((n,i)=>p['p'+i]={name:n,on:true,o:t+i});return {stake:10000,players:p,rounds:{}}};
+const norm=v=>({stake:+(v&&v.stake)||0,players:(v&&v.players)||{},rounds:(v&&v.rounds)||{}});
+
+function loadLocal(){
+  try{const v=JSON.parse(localStorage.getItem(KEY));if(v)return norm(v)}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('tinhtienbai-v1'));if(o&&o.players){
+    const s={stake:o.stake,players:{},rounds:{}},t=Date.now();
+    o.players.forEach((p,i)=>s.players['p'+p.id]={name:p.name,on:p.on,o:t+i});
+    o.rounds.forEach((r,i)=>{const v={};for(const k in r.v)v['p'+k]=r.v[k];s.rounds['r'+i]={v,t:t+i}});
+    return s}}catch(e){}
+  return fresh();
+}
+let S=loadLocal(), draft={}, room=null, db=null, fb=null, unsub=null, connected=false;
+const saveLocal=()=>{if(room)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* --- ghi dữ liệu: một hàm cho cả 2 chế độ --- */
+function write(path,val){
+  if(room&&db){fb.set(fb.ref(db,`rooms/${room}/${path.join('/')}`),val).catch(()=>toast('Lỗi đồng bộ, thử lại'));return}
+  let o=S;for(let i=0;i<path.length-1;i++)o=o[path[i]]=o[path[i]]||{};
+  const k=path[path.length-1];if(val===null)delete o[k];else o[k]=val;
+  saveLocal();all();
+}
+
+const active=()=>Object.entries(S.players||{}).filter(([,p])=>p.on).sort((a,b)=>a[1].o-b[1].o).map(([id,p])=>({id,...p}));
+const rounds=()=>Object.entries(S.rounds||{}).sort((a,b)=>(a[1].t-b[1].t)||(a[0]<b[0]?-1:1)).map(([id,r])=>({id,...r}));
+const nameOf=id=>(S.players[id]||{name:'?'}).name;
 const fmt=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('vi-VN')+'đ';
 const fmtP=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('vi-VN');
 const cls=n=>n>0?'pos':n<0?'neg':'';
-const totals=()=>{const t={};S.players.forEach(p=>t[p.id]=0);S.rounds.forEach(r=>{for(const k in r.v)t[k]=(t[k]||0)+r.v[k]});return t};
-let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+const totals=()=>{const t={};S.players=S.players||{};S.rounds=S.rounds||{};for(const id in S.players)t[id]=0;rounds().forEach(r=>{for(const k in r.v)t[k]=(t[k]||0)+r.v[k]});return t};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+const open=id=>$(id).classList.add('on'), close=id=>$(id).classList.remove('on');
 
 let onYes=null;
-const confirmBox=(title,text,fn)=>{$('cTitle').textContent=title;$('cText').textContent=text;onYes=fn;$('mConfirm').classList.add('on')};
-$('cNo').onclick=()=>$('mConfirm').classList.remove('on');
-$('cYes').onclick=()=>{$('mConfirm').classList.remove('on');onYes&&onYes()};
+const confirmBox=(title,text,fn)=>{$('cTitle').textContent=title;$('cText').textContent=text;onYes=fn;open('mConfirm')};
+$('cNo').onclick=()=>close('mConfirm');
+$('cYes').onclick=()=>{close('mConfirm');onYes&&onYes()};
 
+function renderRoom(){
+  if(room){
+    $('room').innerHTML=`<div class="info"><span class="dot ${connected?'on':''}"></span>Trận online · mã <b>${esc(room)}</b><br><span style="opacity:.75">${connected?'Đang đồng bộ với mọi người':'Đang kết nối…'}</span></div>
+      <button class="gold" data-a="share">Mời</button><button class="ghost" data-a="leave">Rời</button>`;
+  }else{
+    $('room').innerHTML=`<div class="info"><span class="dot"></span>Chỉ lưu trên máy này<br><span style="opacity:.75">Tạo trận online để mọi người ghi cùng</span></div>
+      <button class="gold" data-a="create">Tạo trận online</button><button class="ghost" data-a="join">Nhập mã</button>`;
+  }
+}
 function renderBoard(){
-  const t=totals(),ps=active();
+  const t=totals(),ps=active(),n=rounds().length;
   const max=Math.max(...ps.map(p=>t[p.id]));
-  $('board').innerHTML=ps.map((p,i)=>{const v=t[p.id];return `<div class="pc ${S.rounds.length&&v===max&&v>0?'lead':''}">
+  $('board').innerHTML=ps.map((p,i)=>{const v=t[p.id];return `<div class="pc ${n&&v===max&&v>0?'lead':''}">
     <span class="suit" style="${i%4==1||i%4==2?'color:var(--red)':''}">${SUITS[i%4]}</span>
     <div class="nm">${esc(p.name)}</div>
     <div class="mn ${cls(v)}">${fmt(v*S.stake)}</div>
     <div class="pt">${fmtP(v)} điểm</div></div>`}).join('');
-  $('sub').textContent=`${ps.length} người · ${S.rounds.length} ván đã chơi`;
-  $('roundTitle').textContent=`Nhập ván ${S.rounds.length+1}`;
+  $('sub').textContent=`${ps.length} người · ${n} ván đã chơi`;
+  $('roundTitle').textContent=`Nhập ván ${n+1}`;
   if(document.activeElement!==$('stake'))$('stake').value=S.stake.toLocaleString('vi-VN');
 }
-function dval(id){const d=draft[id];if(!d||!d.n)return 0;return d.s*d.n}
-function renderEntry(){
-  $('entry').innerHTML=active().map(p=>{const d=draft[p.id]||{s:1,n:''};return `<div class="row">
+const dval=id=>{const d=draft[id];return d&&d.n?d.s*d.n:0};
+let entrySig='';
+function renderEntry(force){
+  const ps=active(),sig=ps.map(p=>p.id+':'+p.name).join('|');
+  if(!force&&sig===entrySig){renderSum();return}
+  entrySig=sig;
+  $('entry').innerHTML=ps.map(p=>{const d=draft[p.id]||{s:1,n:''};return `<div class="row">
     <div class="nm">${esc(p.name)}</div>
-    <button class="sg ${d.s>0?'p':'m'}" data-sg="${p.id}" aria-label="Đổi thắng thua">${d.s>0?'+':'−'}</button>
-    <input inputmode="numeric" autocomplete="off" data-in="${p.id}" value="${esc(d.n)}" placeholder="0">
+    <button class="sg ${d.s>0?'p':'m'}" data-sg="${esc(p.id)}" aria-label="Đổi thắng thua">${d.s>0?'+':'−'}</button>
+    <input inputmode="numeric" autocomplete="off" data-in="${esc(p.id)}" value="${esc(d.n)}" placeholder="0">
   </div>`}).join('');
   renderSum();
 }
@@ -188,16 +247,16 @@ function renderSum(){
   $('sum').innerHTML=s===0?`<span class="ok">✓ Tổng ván = 0, hợp lệ</span>`:`<span class="bad">Tổng đang lệch <b>${fmtP(s)}</b> điểm</span>`;
 }
 function renderHist(){
-  if(!S.rounds.length){$('hist').innerHTML='<li class="empty">Chưa có ván nào.</li>';return}
-  $('hist').innerHTML=S.rounds.map((r,i)=>({r,i})).reverse().map(({r,i})=>`<li>
+  const rs=rounds();
+  if(!rs.length){$('hist').innerHTML='<li class="empty">Chưa có ván nào.</li>';return}
+  $('hist').innerHTML=rs.map((r,i)=>({r,i})).reverse().map(({r,i})=>`<li>
     <span class="no">#${i+1}</span>
-    <span class="ds">${Object.entries(r.v).filter(([,v])=>v).map(([k,v])=>`<span>${esc(nameOf(+k))} <b class="${cls(v)}">${fmtP(v)}</b></span>`).join('')||'Hoà'}</span>
-    <button data-del="${i}">Xoá</button></li>`).join('');
+    <span class="ds">${Object.entries(r.v||{}).filter(([,v])=>v).map(([k,v])=>`<span>${esc(nameOf(k))} <b class="${cls(v)}">${fmtP(v)}</b></span>`).join('')||'Hoà'}</span>
+    <button data-del="${esc(r.id)}" data-no="${i+1}">Xoá</button></li>`).join('');
 }
 function settle(){
-  const t=totals();
-  const deb=[],cre=[];
-  S.players.forEach(p=>{const m=Math.round(t[p.id]*S.stake);if(m<0)deb.push({n:p.name,a:-m});else if(m>0)cre.push({n:p.name,a:m})});
+  const t=totals(),deb=[],cre=[];
+  for(const id in S.players){const m=Math.round(t[id]*S.stake);if(m<0)deb.push({n:S.players[id].name,a:-m});else if(m>0)cre.push({n:S.players[id].name,a:m})}
   deb.sort((a,b)=>b.a-a.a);cre.sort((a,b)=>b.a-a.a);
   const out=[];let i=0,j=0;
   while(i<deb.length&&j<cre.length){const x=Math.min(deb[i].a,cre[j].a);out.push({f:deb[i].n,t:cre[j].n,a:x});deb[i].a-=x;cre[j].a-=x;if(!deb[i].a)i++;if(!cre[j].a)j++}
@@ -212,46 +271,121 @@ function renderPay(){
   $('pay').innerHTML=h;
 }
 function renderPlayers(){
-  $('plist').innerHTML=active().map(p=>`<div class="pl"><input data-nm="${p.id}" value="${esc(p.name)}" maxlength="20"><button data-rm="${p.id}" aria-label="Xoá">✕</button></div>`).join('');
+  $('plist').innerHTML=active().map(p=>`<div class="pl"><input data-nm="${esc(p.id)}" value="${esc(p.name)}" maxlength="20"><button data-rm="${esc(p.id)}" aria-label="Xoá">✕</button></div>`).join('');
 }
-const all=()=>{renderBoard();renderEntry();renderHist();renderPay()};
+function all(){renderRoom();renderBoard();renderEntry();renderHist();renderPay()}
 
-$('entry').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const id=+b.dataset.sg;const d=draft[id]||(draft[id]={s:1,n:''});d.s=-d.s;renderEntry()});
+/* --- nhập ván --- */
+$('entry').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const id=b.dataset.sg;const d=draft[id]||(draft[id]={s:1,n:''});d.s=-d.s;renderEntry(true)});
 $('entry').addEventListener('input',e=>{const id=e.target.dataset.in;if(!id)return;const n=e.target.value.replace(/\D/g,'').slice(0,7);e.target.value=n;const d=draft[id]||(draft[id]={s:1,n:''});d.n=n;renderSum()});
 $('btnBal').onclick=()=>{
-  const ps=active();let target=ps.find(p=>!(draft[p.id]&&draft[p.id].n))||ps[ps.length-1];
+  const ps=active();const target=ps.find(p=>!(draft[p.id]&&draft[p.id].n))||ps[ps.length-1];
   const s=ps.filter(p=>p.id!==target.id).reduce((a,p)=>a+dval(p.id),0);
-  draft[target.id]={s:s>0?-1:1,n:s?String(Math.abs(s)):''};renderEntry();toast(`Đã điền cho ${target.name}`);
+  draft[target.id]={s:s>0?-1:1,n:s?String(Math.abs(s)):''};renderEntry(true);toast(`Đã điền cho ${target.name}`);
 };
-$('btnClear').onclick=()=>{draft={};renderEntry()};
+$('btnClear').onclick=()=>{draft={};renderEntry(true)};
 $('btnSave').onclick=()=>{
-  const v={};let any=false;active().forEach(p=>{v[p.id]=dval(p.id);if(v[p.id])any=true});
+  const v={};let any=false;active().forEach(p=>{const x=dval(p.id);if(x){v[p.id]=x;any=true}});
   if(!any){toast('Chưa nhập điểm nào');return}
   const s=Object.values(v).reduce((a,b)=>a+b,0);
-  const go=()=>{S.rounds.push({v});draft={};save();all();toast(`Đã lưu ván ${S.rounds.length}`)};
+  const go=()=>{draft={};write(['rounds',uid()],{v,t:Date.now()});renderEntry(true);toast('Đã lưu ván')};
   if(s!==0)confirmBox('Tổng ván không bằng 0',`Ván này đang lệch ${fmtP(s)} điểm. Vẫn lưu?`,go);else go();
 };
-$('btnUndo').onclick=()=>{if(!S.rounds.length)return toast('Không có gì để hoàn tác');S.rounds.pop();save();all();toast('Đã xoá ván gần nhất')};
-$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del;confirmBox(`Xoá ván ${i+1}?`,'Tổng tiền sẽ được tính lại.',()=>{S.rounds.splice(i,1);save();all()})});
-$('stake').addEventListener('input',e=>{const n=+e.target.value.replace(/\D/g,'').slice(0,9)||0;S.stake=n;save();renderBoard();renderPay()});
-$('stake').addEventListener('blur',renderBoard);
-$('btnNew').onclick=()=>confirmBox('Chơi lại từ đầu?','Xoá toàn bộ lịch sử ván, giữ nguyên người chơi và mức cược.',()=>{S.rounds=[];S.players=active();draft={};save();all()});
+$('btnUndo').onclick=()=>{const rs=rounds();if(!rs.length)return toast('Không có gì để hoàn tác');
+  const r=rs[rs.length-1];confirmBox(`Xoá ván ${rs.length}?`,'Ván gần nhất sẽ bị xoá.',()=>write(['rounds',r.id],null))};
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  confirmBox(`Xoá ván ${b.dataset.no}?`,'Tổng tiền sẽ được tính lại.',()=>write(['rounds',b.dataset.del],null))});
+let stT;
+$('stake').addEventListener('input',e=>{const n=+e.target.value.replace(/\D/g,'').slice(0,9)||0;clearTimeout(stT);stT=setTimeout(()=>write(['stake'],n),400)});
+$('stake').addEventListener('blur',()=>setTimeout(renderBoard,450));
+$('btnNew').onclick=()=>confirmBox('Chơi lại từ đầu?','Xoá toàn bộ lịch sử ván, giữ nguyên người chơi và mức cược.'+(room?' Mọi người trong trận đều bị xoá theo.':''),()=>{
+  draft={};write(['rounds'],null);
+  for(const id in S.players)if(!S.players[id].on)write(['players',id],null);
+});
 $('btnCopy').onclick=async()=>{
   const t=totals(),{out}=settle();
-  const txt=['Tính Tiền Bài – '+S.rounds.length+' ván',...active().map(p=>`${p.name}: ${fmt(t[p.id]*S.stake)}`),'',...out.map(o=>`${o.f} trả ${o.t}: ${Math.round(o.a).toLocaleString('vi-VN')}đ`)].join('\n');
+  const txt=['Tính Tiền Bài – '+rounds().length+' ván',...active().map(p=>`${p.name}: ${fmt(t[p.id]*S.stake)}`),'',...out.map(o=>`${o.f} trả ${o.t}: ${Math.round(o.a).toLocaleString('vi-VN')}đ`)].join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Đã sao chép')}catch(e){toast('Không sao chép được')}
 };
-$('btnPlayers').onclick=()=>{renderPlayers();$('mPlayers').classList.add('on')};
-$('closePlayers').onclick=()=>{$('mPlayers').classList.remove('on');all()};
-$('plist').addEventListener('input',e=>{const id=+e.target.dataset.nm;if(!id)return;const p=S.players.find(x=>x.id===id);p.name=e.target.value.trim()||'Người chơi';save()});
+
+/* --- người chơi --- */
+$('btnPlayers').onclick=()=>{renderPlayers();open('mPlayers')};
+$('closePlayers').onclick=()=>{close('mPlayers');renderEntry(true)};
+$('plist').addEventListener('change',e=>{const id=e.target.dataset.nm;if(!id)return;write(['players',id,'name'],e.target.value.trim().slice(0,20)||'Người chơi')});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
   if(active().length<=2)return toast('Cần ít nhất 2 người');
-  const p=S.players.find(x=>x.id===+b.dataset.rm);p.on=false;delete draft[p.id];save();renderPlayers()});
-const addP=()=>{const n=$('newName').value.trim();if(active().length>=12)return toast('Tối đa 12 người');
-  S.players.push({id:S.nid++,name:n||('Người '+(active().length+1)),on:true});$('newName').value='';save();renderPlayers()};
+  const id=b.dataset.rm;delete draft[id];write(['players',id,'on'],false);b.closest('.pl').remove()});
+const addP=()=>{const n=$('newName').value.trim().slice(0,20);if(active().length>=12)return toast('Tối đa 12 người');
+  const id=uid();const name=n||('Người '+(active().length+1));write(['players',id],{name,on:true,o:Date.now()});$('newName').value='';
+  $('plist').insertAdjacentHTML('beforeend',`<div class="pl"><input data-nm="${esc(id)}" value="${esc(name)}" maxlength="20"><button data-rm="${esc(id)}" aria-label="Xoá">✕</button></div>`)};
 $('btnAdd').onclick=addP;
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addP()}});
+
+/* --- trận online --- */
+const roomUrl=c=>location.origin+location.pathname+'?phong='+c;
+const genCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=a[x%a.length];return s};
+async function initFb(){
+  if(db)return true;
+  if(!FIREBASE_CONFIG){toast('Chưa cài máy chủ Firebase cho app');return false}
+  try{
+    const [app,d]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
+    fb=d;db=d.getDatabase(app.initializeApp(FIREBASE_CONFIG));
+    d.onValue(d.ref(db,'.info/connected'),s=>{connected=!!s.val();renderRoom()});
+    return true;
+  }catch(e){toast('Không kết nối được máy chủ');return false}
+}
+function listen(code){
+  if(unsub)unsub();
+  room=code;draft={};
+  try{localStorage.setItem(ROOMKEY,code)}catch(e){}
+  history.replaceState(null,'',roomUrl(code));
+  unsub=fb.onValue(fb.ref(db,'rooms/'+code),s=>{
+    const v=s.val();
+    if(!v){toast('Trận đã bị xoá');return leave()}
+    S=norm(v);all();
+  });
+  all();
+}
+async function createRoom(){
+  if(!await initFb())return;
+  const code=genCode();
+  try{await fb.set(fb.ref(db,'rooms/'+code),{stake:S.stake,players:S.players,rounds:S.rounds,created:Date.now()})}
+  catch(e){return toast('Không tạo được trận, kiểm tra mạng')}
+  listen(code);showShare();
+}
+async function joinRoom(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4)return toast('Mã không hợp lệ');
+  if(!await initFb())return;
+  try{const s=await fb.get(fb.ref(db,'rooms/'+code));if(!s.exists())return toast('Không tìm thấy trận '+code)}
+  catch(e){return toast('Không kết nối được máy chủ')}
+  close('mJoin');listen(code);toast('Đã vào trận '+code);
+}
+function leave(){
+  if(unsub)unsub();unsub=null;room=null;draft={};
+  try{localStorage.removeItem(ROOMKEY)}catch(e){}
+  history.replaceState(null,'',location.pathname);
+  S=loadLocal();entrySig='';all();
+}
+function showShare(){$('shCode').textContent=room;$('shLink').value=roomUrl(room);$('shShare').hidden=!navigator.share;open('mShare')}
+$('room').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  ({create:()=>confirmBox('Tạo trận online?','Bảng điểm hiện tại sẽ được đưa lên trận online. Ai có link hoặc mã đều xem và ghi được.',createRoom),
+    join:()=>{$('joinCode').value='';open('mJoin');setTimeout(()=>$('joinCode').focus(),50)},
+    share:showShare,
+    leave:()=>confirmBox('Rời trận online?','Trận vẫn còn trên máy chủ, bạn vào lại được bằng mã '+room+'.',leave)})[a.dataset.a]()});
+$('closeShare').onclick=()=>close('mShare');
+$('closeJoin').onclick=()=>close('mJoin');
+$('btnJoin').onclick=()=>joinRoom($('joinCode').value);
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinRoom(e.target.value)}});
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(roomUrl(room));toast('Đã sao chép link')}catch(e){$('shLink').select();toast('Hãy tự sao chép link')}};
+$('shShare').onclick=async()=>{try{await navigator.share({title:'Tính Tiền Bài',text:'Vào ghi điểm cùng mình, mã '+room,url:roomUrl(room)})}catch(e){}};
+
 all();
+{
+  let code=new URLSearchParams(location.search).get('phong');
+  if(!code){try{code=localStorage.getItem(ROOMKEY)}catch(e){}}
+  if(code)joinRoom(code);
+}
 }
 </script>
 </body>
