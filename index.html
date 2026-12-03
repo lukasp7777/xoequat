@@ -209,6 +209,7 @@ $('cNo').onclick=()=>close('mConfirm');
 $('cYes').onclick=()=>{close('mConfirm');onYes&&onYes()};
 
 function renderRoom(){
+  $('room').hidden=!FIREBASE_CONFIG&&!room;
   if(room){
     $('room').innerHTML=`<div class="info"><span class="dot ${connected?'on':''}"></span>Trận online · mã <b>${esc(room)}</b><br><span style="opacity:.75">${connected?'Đang đồng bộ với mọi người':'Đang kết nối…'}</span></div>
       <button class="gold" data-a="share">Mời</button><button class="ghost" data-a="leave">Rời</button>`;
