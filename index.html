@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tính Tiền Bài">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f4d3a">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230f4d3a'/%3E%3Crect x='42' y='30' width='80' height='112' rx='10' fill='%23fff' transform='rotate(-10 82 86)'/%3E%3Crect x='62' y='36' width='80' height='112' rx='10' fill='%23fff' stroke='%230f4d3a' stroke-width='3' transform='rotate(8 102 92)'/%3E%3Cpath d='M102 78c-8-12-26-4-18 10l18 18 18-18c8-14-10-22-18-10z' fill='%23d7263d'/%3E%3C/svg%3E">
+<title>Tính Tiền Bài</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, gọn, như một sổ ghi điểm trên chiếu bài
+   IDEA: mặt bàn nỉ xanh, mỗi người chơi là một lá bài trắng
+   PICTURE: bảng tổng tiền dạng lá bài, số tiền lớn, đỏ/xanh
+   COLOUR and TYPE: nỉ xanh #0f4d3a, giấy trắng, đỏ cơ #d7263d; Be Vietnam Pro
+   LAYOUT: một cột: tổng → nhập ván → lịch sử → thanh toán */
+:root{color-scheme:light dark;--felt:light-dark(#0f4d3a,#0a2e24);--felt2:light-dark(#13604a,#0f3d30);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e9f1ed);--mute:light-dark(#5d6d66,#9db1a8);--line:light-dark(#e2e8e5,#2a3a34);--red:light-dark(#d7263d,#ff5a6c);--win:light-dark(#0b7a4b,#4fd69a);--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px;color:#fff;padding:6px 2px 14px}
+header h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;flex:1}
+header small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.sheet{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.sheet h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sheet h2 span{flex:1}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pc{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 12px 10px;overflow:hidden}
+.pc.lead{border-color:var(--gold)}
+.pc .nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
+.pc .mn{font-size:clamp(20px,6vw,26px);font-weight:800;white-space:nowrap;line-height:1.15;margin-top:2px}
+.pc .pt{font-size:13px;color:var(--mute)}
+.pc .suit{position:absolute;top:8px;right:10px;font-size:15px;color:var(--mute)}
+.pos{color:var(--win)}.neg{color:var(--red)}
+.stake{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.stake input{width:120px}
+input{font:inherit;font-size:16px;color:var(--ink);background:light-dark(#f4f7f5,#0f1915);border:2px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--ink);background:light-dark(#eaf0ed,#24322c)}
+button:active{transform:translateY(1px)}
+.primary{background:var(--red);color:#fff}
+.ghost{background:rgba(255,255,255,.14);color:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 52px 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg{padding:0;font-size:22px}
+.sg.p{background:light-dark(#d9f2e6,#163a2b);color:var(--win)}
+.sg.m{background:light-dark(#fbdfe3,#3d1a20);color:var(--red)}
+.row input{text-align:right;width:100%}
+.sum{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;flex-wrap:wrap}
+.sum b{white-space:nowrap}
+.sum .ok{color:var(--win)}.sum .bad{color:var(--red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .no{font-weight:800;min-width:2.2em;color:var(--mute)}
+.hist .ds{flex:1;line-height:1.6}
+.hist .ds span{display:inline-block;margin-right:10px;white-space:nowrap}
+.hist button{min-height:36px;padding:0 10px;font-size:13px}
+.empty{color:var(--mute);font-size:14px;margin:4px 0}
+.pay{list-style:none;margin:0 0 12px;padding:0}
+.pay li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pay li:last-child{border-bottom:0}
+.pay .ar{color:var(--mute)}
+.pay .am{margin-left:auto;font-weight:800;white-space:nowrap}
+.pl{display:flex;gap:8px;align-items:center;padding:5px 0}
+.pl input{flex:1}
+.pl button{width:44px;padding:0;color:var(--red)}
+.add{display:flex;gap:8px;margin-top:8px}.add input{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:14px}
+.modal.on{display:flex}
+.modal .sheet{width:100%;max-width:520px;margin-bottom:max(10px,env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.tip{color:rgba(255,255,255,.8);font-size:13px;text-align:center;padding:4px 10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Tính Tiền Bài<small id="sub">Ván 1</small></h1>
+    <button class="ghost" id="btnPlayers">Người chơi</button>
+  </header>
+
+  <section class="sheet">
+    <h2><span>Tổng tiền</span></h2>
+    <div class="board" id="board"></div>
+    <div class="stake">Mỗi điểm =
+      <input id="stake" inputmode="numeric" autocomplete="off"> đ
+    </div>
+  </section>
+
+  <section class="sheet">
+    <h2><span id="roundTitle">Nhập ván 1</span></h2>
+    <div class="empty" style="margin-bottom:6px">Bấm <b>+</b>/<b>−</b> để đổi thắng/thua, rồi nhập số điểm.</div>
+    <div id="entry"></div>
+    <div class="sum" id="sum"></div>
+    <div class="acts">
+      <button id="btnBal">Cân bằng người cuối</button>
+      <button id="btnClear">Xoá</button>
+      <button class="primary" id="btnSave">Lưu ván</button>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <h2><span>Ai trả ai</span><button id="btnCopy">Sao chép</button></h2>
+    <ul class="pay" id="pay"></ul>
+  </section>
+
+  <section class="sheet">
+    <h2><span>Lịch sử ván</span><button id="btnUndo">Hoàn tác</button></h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <div class="acts"><button class="ghost" id="btnNew">Ván mới từ đầu</button></div>
+  <p class="tip">Cài lên iPhone: mở bằng Safari → nút Chia sẻ → “Thêm vào MH chính”.</p>
+</div>
+
+<div class="modal" id="mPlayers"><div class="sheet">
+  <h2><span>Người chơi</span><button class="primary" id="closePlayers">Xong</button></h2>
+  <div id="plist"></div>
+  <div class="add"><input id="newName" placeholder="Tên người chơi mới" maxlength="20"><button id="btnAdd">Thêm</button></div>
+  <p class="empty">Từ 2 đến 12 người. Người bị xoá vẫn được giữ trong phần thanh toán nếu còn tiền.</p>
+</div></div>
+
+<div class="modal" id="mConfirm"><div class="sheet">
+  <h2><span id="cTitle"></span></h2>
+  <p class="empty" id="cText"></p>
+  <div class="acts"><button id="cNo">Huỷ</button><button class="primary" id="cYes">Đồng ý</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUITS=['♠','♥','♦','♣'];
+const KEY='tinhtienbai-v1';
+const fresh=()=>({nid:5,stake:10000,players:[{id:1,name:'Anh',on:true},{id:2,name:'Bình',on:true},{id:3,name:'Cường',on:true},{id:4,name:'Dũng',on:true}],rounds:[]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+let draft={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const active=()=>S.players.filter(p=>p.on);
+const nameOf=id=>(S.players.find(p=>p.id===id)||{name:'?'}).name;
+const fmt=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('vi-VN')+'đ';
+const fmtP=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('vi-VN');
+const cls=n=>n>0?'pos':n<0?'neg':'';
+const totals=()=>{const t={};S.players.forEach(p=>t[p.id]=0);S.rounds.forEach(r=>{for(const k in r.v)t[k]=(t[k]||0)+r.v[k]});return t};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+
+let onYes=null;
+const confirmBox=(title,text,fn)=>{$('cTitle').textContent=title;$('cText').textContent=text;onYes=fn;$('mConfirm').classList.add('on')};
+$('cNo').onclick=()=>$('mConfirm').classList.remove('on');
+$('cYes').onclick=()=>{$('mConfirm').classList.remove('on');onYes&&onYes()};
+
+function renderBoard(){
+  const t=totals(),ps=active();
+  const max=Math.max(...ps.map(p=>t[p.id]));
+  $('board').innerHTML=ps.map((p,i)=>{const v=t[p.id];return `<div class="pc ${S.rounds.length&&v===max&&v>0?'lead':''}">
+    <span class="suit" style="${i%4==1||i%4==2?'color:var(--red)':''}">${SUITS[i%4]}</span>
+    <div class="nm">${esc(p.name)}</div>
+    <div class="mn ${cls(v)}">${fmt(v*S.stake)}</div>
+    <div class="pt">${fmtP(v)} điểm</div></div>`}).join('');
+  $('sub').textContent=`${ps.length} người · ${S.rounds.length} ván đã chơi`;
+  $('roundTitle').textContent=`Nhập ván ${S.rounds.length+1}`;
+  if(document.activeElement!==$('stake'))$('stake').value=S.stake.toLocaleString('vi-VN');
+}
+function dval(id){const d=draft[id];if(!d||!d.n)return 0;return d.s*d.n}
+function renderEntry(){
+  $('entry').innerHTML=active().map(p=>{const d=draft[p.id]||{s:1,n:''};return `<div class="row">
+    <div class="nm">${esc(p.name)}</div>
+    <button class="sg ${d.s>0?'p':'m'}" data-sg="${p.id}" aria-label="Đổi thắng thua">${d.s>0?'+':'−'}</button>
+    <input inputmode="numeric" autocomplete="off" data-in="${p.id}" value="${esc(d.n)}" placeholder="0">
+  </div>`}).join('');
+  renderSum();
+}
+function renderSum(){
+  const s=active().reduce((a,p)=>a+dval(p.id),0);
+  $('sum').innerHTML=s===0?`<span class="ok">✓ Tổng ván = 0, hợp lệ</span>`:`<span class="bad">Tổng đang lệch <b>${fmtP(s)}</b> điểm</span>`;
+}
+function renderHist(){
+  if(!S.rounds.length){$('hist').innerHTML='<li class="empty">Chưa có ván nào.</li>';return}
+  $('hist').innerHTML=S.rounds.map((r,i)=>({r,i})).reverse().map(({r,i})=>`<li>
+    <span class="no">#${i+1}</span>
+    <span class="ds">${Object.entries(r.v).filter(([,v])=>v).map(([k,v])=>`<span>${esc(nameOf(+k))} <b class="${cls(v)}">${fmtP(v)}</b></span>`).join('')||'Hoà'}</span>
+    <button data-del="${i}">Xoá</button></li>`).join('');
+}
+function settle(){
+  const t=totals();
+  const deb=[],cre=[];
+  S.players.forEach(p=>{const m=Math.round(t[p.id]*S.stake);if(m<0)deb.push({n:p.name,a:-m});else if(m>0)cre.push({n:p.name,a:m})});
+  deb.sort((a,b)=>b.a-a.a);cre.sort((a,b)=>b.a-a.a);
+  const out=[];let i=0,j=0;
+  while(i<deb.length&&j<cre.length){const x=Math.min(deb[i].a,cre[j].a);out.push({f:deb[i].n,t:cre[j].n,a:x});deb[i].a-=x;cre[j].a-=x;if(!deb[i].a)i++;if(!cre[j].a)j++}
+  const left=deb.slice(i).reduce((a,d)=>a+d.a,0)-cre.slice(j).reduce((a,c)=>a+c.a,0);
+  return {out,left};
+}
+function renderPay(){
+  const {out,left}=settle();
+  let h=out.map(o=>`<li><b>${esc(o.f)}</b><span class="ar">trả →</span><b>${esc(o.t)}</b><span class="am">${Math.round(o.a).toLocaleString('vi-VN')}đ</span></li>`).join('');
+  if(!h)h='<li class="empty">Chưa ai nợ ai.</li>';
+  if(left)h+=`<li class="empty" style="color:var(--red)">Lưu ý: tổng các ván bị lệch ${Math.abs(left).toLocaleString('vi-VN')}đ, kiểm tra lại lịch sử.</li>`;
+  $('pay').innerHTML=h;
+}
+function renderPlayers(){
+  $('plist').innerHTML=active().map(p=>`<div class="pl"><input data-nm="${p.id}" value="${esc(p.name)}" maxlength="20"><button data-rm="${p.id}" aria-label="Xoá">✕</button></div>`).join('');
+}
+const all=()=>{renderBoard();renderEntry();renderHist();renderPay()};
+
+$('entry').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const id=+b.dataset.sg;const d=draft[id]||(draft[id]={s:1,n:''});d.s=-d.s;renderEntry()});
+$('entry').addEventListener('input',e=>{const id=e.target.dataset.in;if(!id)return;const n=e.target.value.replace(/\D/g,'').slice(0,7);e.target.value=n;const d=draft[id]||(draft[id]={s:1,n:''});d.n=n;renderSum()});
+$('btnBal').onclick=()=>{
+  const ps=active();let target=ps.find(p=>!(draft[p.id]&&draft[p.id].n))||ps[ps.length-1];
+  const s=ps.filter(p=>p.id!==target.id).reduce((a,p)=>a+dval(p.id),0);
+  draft[target.id]={s:s>0?-1:1,n:s?String(Math.abs(s)):''};renderEntry();toast(`Đã điền cho ${target.name}`);
+};
+$('btnClear').onclick=()=>{draft={};renderEntry()};
+$('btnSave').onclick=()=>{
+  const v={};let any=false;active().forEach(p=>{v[p.id]=dval(p.id);if(v[p.id])any=true});
+  if(!any){toast('Chưa nhập điểm nào');return}
+  const s=Object.values(v).reduce((a,b)=>a+b,0);
+  const go=()=>{S.rounds.push({v});draft={};save();all();toast(`Đã lưu ván ${S.rounds.length}`)};
+  if(s!==0)confirmBox('Tổng ván không bằng 0',`Ván này đang lệch ${fmtP(s)} điểm. Vẫn lưu?`,go);else go();
+};
+$('btnUndo').onclick=()=>{if(!S.rounds.length)return toast('Không có gì để hoàn tác');S.rounds.pop();save();all();toast('Đã xoá ván gần nhất')};
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del;confirmBox(`Xoá ván ${i+1}?`,'Tổng tiền sẽ được tính lại.',()=>{S.rounds.splice(i,1);save();all()})});
+$('stake').addEventListener('input',e=>{const n=+e.target.value.replace(/\D/g,'').slice(0,9)||0;S.stake=n;save();renderBoard();renderPay()});
+$('stake').addEventListener('blur',renderBoard);
+$('btnNew').onclick=()=>confirmBox('Chơi lại từ đầu?','Xoá toàn bộ lịch sử ván, giữ nguyên người chơi và mức cược.',()=>{S.rounds=[];S.players=active();draft={};save();all()});
+$('btnCopy').onclick=async()=>{
+  const t=totals(),{out}=settle();
+  const txt=['Tính Tiền Bài – '+S.rounds.length+' ván',...active().map(p=>`${p.name}: ${fmt(t[p.id]*S.stake)}`),'',...out.map(o=>`${o.f} trả ${o.t}: ${Math.round(o.a).toLocaleString('vi-VN')}đ`)].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Đã sao chép')}catch(e){toast('Không sao chép được')}
+};
+$('btnPlayers').onclick=()=>{renderPlayers();$('mPlayers').classList.add('on')};
+$('closePlayers').onclick=()=>{$('mPlayers').classList.remove('on');all()};
+$('plist').addEventListener('input',e=>{const id=+e.target.dataset.nm;if(!id)return;const p=S.players.find(x=>x.id===id);p.name=e.target.value.trim()||'Người chơi';save()});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+  if(active().length<=2)return toast('Cần ít nhất 2 người');
+  const p=S.players.find(x=>x.id===+b.dataset.rm);p.on=false;delete draft[p.id];save();renderPlayers()});
+const addP=()=>{const n=$('newName').value.trim();if(active().length>=12)return toast('Tối đa 12 người');
+  S.players.push({id:S.nid++,name:n||('Người '+(active().length+1)),on:true});$('newName').value='';save();renderPlayers()};
+$('btnAdd').onclick=addP;
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addP()}});
+all();
+}
+</script>
+</body>
+</html>
